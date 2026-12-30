@@ -52,7 +52,6 @@ gyr::errc term::put(tcell cell, std::pair<std::size_t, std::size_t> loc) {
     return gyr::errc{};
 }
 
-// TODO: Implementation may have issues
 gyr::errc term::put(tcell cell) {
     if (cur_.x() > w_ || cur_.y() > h_) {
         return gyr::errc::invalid_state;
