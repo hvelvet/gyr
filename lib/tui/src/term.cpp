@@ -10,6 +10,6 @@ using namespace gyr::tui;
 void term::resize() {
     std::pair<std::size_t, std::size_t> ts = term::term_size();
 
-    w = ts.first;
-    h = ts.second;
+    w_ = ts.first;
+    h_ = ts.second;
 }
