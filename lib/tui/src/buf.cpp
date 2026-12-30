@@ -19,7 +19,7 @@ gyr::errc term::put(tcell cell, std::pair<std::size_t, std::size_t> loc) {
     }
 
     const std::size_t new_rows = std::max(rows_, row + 1);
-    const std::size_t new_cols = std::max(cols_, col + 1); // at least 1
+    const std::size_t new_cols = std::max(cols_, col + 1);
 
     if (new_rows > max_cells / new_cols) {
         return gyr::errc::overflow;
