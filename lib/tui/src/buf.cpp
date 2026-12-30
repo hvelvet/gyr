@@ -32,9 +32,9 @@ gyr::errc term::put(tcell cell, std::pair<std::size_t, std::size_t> loc) {
             std::vector<tcell> resized(new_rows * new_cols, blank);
             for (std::size_t r = 0; r < rows_; ++r) {
                 std::copy_n(
-                    tbuf.begin() + r * cols_,
+                    tbuf.begin() + static_cast<std::ptrdiff_t>(r * cols_),
                     cols_,
-                    resized.begin() + r * new_cols
+                    resized.begin() + static_cast<std::ptrdiff_t>(r * new_cols)
                 );
             }
             tbuf.swap(resized);
