@@ -59,3 +59,15 @@ gyr::errc term::put(tcell cell) {
 
     return put(cell, {cur_.y() - 1, cur_.x() - 1});
 }
+
+gyr::errc term::put(char32_t ch, std::pair<std::size_t, std::size_t> loc) {
+    tcell cell{};
+    cell.ch = ch;
+    return put(cell, loc);
+}
+
+gyr::errc term::put(char32_t ch) {
+    tcell cell{};
+    cell.ch = ch;
+    return put(cell);
+}
