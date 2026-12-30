@@ -13,7 +13,9 @@ enum class [[nodiscard]] errc : std::uint8_t
     unknown,
     out_of_bounds,
     invalid_argument,
-    invalid_state
+    invalid_state,
+    overflow,
+    out_of_memory
 };
 
 } // namespace gyr
@@ -31,7 +33,9 @@ enum
     g_unknown,
     g_out_of_bounds,
     g_invalid_argument,
-    g_invalid_state
+    g_invalid_state,
+    g_overflow,
+    g_out_of_memory
 };
 
 #endif
