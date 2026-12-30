@@ -39,18 +39,14 @@ class term
         return obj;
     }
 
-    // terminal operations
     void resize();
     void render();
 
-    // buffer operations
-    // put (replaces current cell)
     gyr::errc put(tcell cell, std::pair<std::size_t, std::size_t> loc);
     gyr::errc put(tcell cell);
     gyr::errc put(char32_t ch, std::pair<std::size_t, std::size_t> loc);
     gyr::errc put(char32_t ch);
 
-    // ins (pushes current line after current cell)
     ins_res
     ins(std::vector<tcell> cells, std::pair<std::size_t, std::size_t> loc);
     ins_res ins(std::vector<tcell> cells);
@@ -58,7 +54,6 @@ class term
     ins(std::u32string_view cells, std::pair<std::size_t, std::size_t> loc);
     ins_res ins(std::u32string_view cells);
 
-    // cursor operations
     [[nodiscard]]
     constexpr gyr::errc move_rel(mvidr dir, std::size_t step) noexcept;
 
@@ -83,7 +78,6 @@ class term
     term& operator=(term&&)      = delete;
 
   private:
-    // utilily functions
     [[nodiscard]] static std::pair<std::size_t, std::size_t>
     term_size() noexcept;
 
