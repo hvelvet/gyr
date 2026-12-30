@@ -8,12 +8,12 @@
 namespace gyr {
 enum class [[nodiscard]] errc : std::uint8_t
 {
-    SUCCESS = 0,
+    success = 0,
 
-    ERR_UNKNOWN,
-    ERR_OOB,
-    ERR_INVARG,
-    ERR_INVSTATE
+    unknown,
+    out_of_bounds,
+    invalid_argument,
+    invalid_state
 };
 
 } // namespace gyr
@@ -26,9 +26,12 @@ typedef uint8_t gyr_errc_t;
 
 enum
 {
-    G_SUCCESS = 0,
+    g_success = 0,
 
-    G_ERR_UNKNOWN
+    g_unknown,
+    g_out_of_bounds,
+    g_invalid_argument,
+    g_invalid_state
 };
 
 #endif
