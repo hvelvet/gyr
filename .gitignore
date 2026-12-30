@@ -1,0 +1,7 @@
+# folders
+.vscode/
+.cache/
+build/
+
+# files
+compile_commands.json
