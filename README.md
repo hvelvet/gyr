@@ -1,13 +1,9 @@
-<div align="center">
+<h1 align="center">gyr</h1>
 
-# gyr
-
-### random projects
+<h3 align="center">random projects</h3>
 
 <br>
 
-## License
+<h2 align="center">License</h2>
 
 This repository is licensed under the [BSD 3-Clause License](LICENSE)
-
-</div>
