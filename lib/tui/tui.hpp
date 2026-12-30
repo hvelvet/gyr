@@ -112,10 +112,10 @@ class term
     std::size_t rows_{};
     std::size_t cols_{};
 
-    tcur cur;
+    tcur cur_;
 
-    std::size_t w{80};
-    std::size_t h{24};
+    std::size_t w_{80};
+    std::size_t h_{24};
 
     term()  = default;
     ~term() = default;
