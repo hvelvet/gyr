@@ -3,8 +3,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
-#include <string_view>
 #include <utility>
 #include <variant>
 #include <vector>
@@ -24,6 +24,7 @@ struct ins_res
 {
     gyr::errc errc;
     std::variant<std::monostate, char32_t, std::u32string> discarded;
+    std::optional<std::size_t> discarded_idx;
 };
 
 struct tcell
@@ -78,6 +79,7 @@ class term
   private:
     [[nodiscard]] static std::pair<std::size_t, std::size_t>
     term_size() noexcept;
+    [[nodiscard]] gyr::errc buf_resize(std::size_t rows, std::size_t cols);
 
     class tcur
     {
