@@ -47,12 +47,10 @@ class term
     gyr::errc put(char32_t ch, std::pair<std::size_t, std::size_t> loc);
     gyr::errc put(char32_t ch);
 
-    ins_res
-    ins(std::vector<tcell> cells, std::pair<std::size_t, std::size_t> loc);
-    ins_res ins(std::vector<tcell> cells);
-    ins_res
-    ins(std::u32string_view cells, std::pair<std::size_t, std::size_t> loc);
-    ins_res ins(std::u32string_view cells);
+    ins_res ins(tcell cell, std::pair<std::size_t, std::size_t> loc);
+    ins_res ins(tcell cell);
+    ins_res ins(char32_t ch, std::pair<std::size_t, std::size_t> loc);
+    ins_res ins(char32_t ch);
 
     [[nodiscard]]
     constexpr gyr::errc move_rel(mvidr dir, std::size_t step) noexcept;
