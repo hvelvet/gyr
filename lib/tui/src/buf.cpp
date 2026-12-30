@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <cstddef>
-#include <new>
+#include <iterator>
+#include <optional>
 #include <utf8cpp/utf8.h>
 #include <utility>
 #include <vector>
@@ -11,45 +12,23 @@
 using namespace gyr::tui;
 
 gyr::errc term::put(tcell cell, std::pair<std::size_t, std::size_t> loc) {
-    const auto [row, col]       = loc;
-    const std::size_t max_cells = tbuf.max_size();
+    const auto [row, col] = loc;
 
-    if (row >= max_cells || col >= max_cells) {
+    if (row >= tbuf.max_size() || col >= tbuf.max_size()) {
         return gyr::errc::out_of_bounds;
     }
 
-    const std::size_t new_rows = std::max(rows_, row + 1);
-    const std::size_t new_cols = std::max(cols_, col + 1);
+    if (row >= rows_ || col >= cols_) {
+        const gyr::errc err =
+            buf_resize(std::max(rows_, row + 1), std::max(cols_, col + 1));
 
-    if (new_rows > max_cells / new_cols) {
-        return gyr::errc::overflow;
+        if (err != gyr::errc::success) {
+            return err;
+        }
     }
 
-    try {
-        const tcell blank{U' '};
-
-        if (new_cols != cols_) {
-            std::vector<tcell> resized(new_rows * new_cols, blank);
-            for (std::size_t r = 0; r < rows_; ++r) {
-                std::copy_n(
-                    tbuf.begin() + static_cast<std::ptrdiff_t>(r * cols_),
-                    cols_,
-                    resized.begin() + static_cast<std::ptrdiff_t>(r * new_cols)
-                );
-            }
-            tbuf.swap(resized);
-        }
-        else if (new_rows != rows_) {
-            tbuf.resize(new_rows * new_cols, blank);
-        }
-    } catch (const std::bad_alloc&) {
-        return gyr::errc::out_of_memory;
-    }
-
-    rows_                   = new_rows;
-    cols_                   = new_cols;
-    tbuf[row * cols_ + col] = cell;
-    return gyr::errc{};
+    tbuf[(row * cols_) + col] = cell;
+    return gyr::errc::success;
 }
 
 gyr::errc term::put(tcell cell) {
@@ -70,4 +49,56 @@ gyr::errc term::put(char32_t ch) {
     tcell cell{};
     cell.ch = ch;
     return put(cell);
+}
+
+ins_res term::ins(tcell cell, std::pair<std::size_t, std::size_t> loc) {
+    const auto [row, col] = loc;
+
+    if (row >= tbuf.max_size() || col >= tbuf.max_size()) {
+        return {gyr::errc::out_of_bounds, {}, std::nullopt};
+    }
+
+    if (row >= rows_ || col >= cols_) {
+        const gyr::errc err =
+            buf_resize(std::max(rows_, row + 1), std::max(cols_, col + 1));
+
+        if (err != gyr::errc::success) {
+            return {err, {}, std::nullopt};
+        }
+    }
+
+    const auto line  = tbuf.begin() + static_cast<std::ptrdiff_t>(row * cols_);
+    const auto first = line + static_cast<std::ptrdiff_t>(col);
+    const auto last  = line + static_cast<std::ptrdiff_t>(cols_);
+
+    const char32_t pushed = std::prev(last)->ch;
+
+    std::move_backward(first, std::prev(last), last);
+    *first = cell;
+
+    if (pushed == U' ') {
+        return {gyr::errc::success, {}, std::nullopt};
+    }
+
+    return {gyr::errc::success, pushed, cols_ - 1};
+}
+
+ins_res term::ins(tcell cell) {
+    if (cur_.x() > w_ || cur_.y() > h_) {
+        return {gyr::errc::invalid_state, {}, std::nullopt};
+    }
+
+    return ins(cell, {cur_.y() - 1, cur_.x() - 1});
+}
+
+ins_res term::ins(char32_t ch, std::pair<std::size_t, std::size_t> loc) {
+    tcell cell{};
+    cell.ch = ch;
+    return ins(cell, loc);
+}
+
+ins_res term::ins(char32_t ch) {
+    tcell cell{};
+    cell.ch = ch;
+    return ins(cell);
 }
