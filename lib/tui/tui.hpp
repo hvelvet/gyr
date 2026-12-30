@@ -108,7 +108,10 @@ class term
         std::size_t y_{1};
     };
 
-    std::vector<std::vector<tcell>> tbuf;
+    std::vector<tcell> tbuf;
+    std::size_t rows_{};
+    std::size_t cols_{};
+
     tcur cur;
 
     std::size_t w{80};

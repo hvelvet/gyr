@@ -1,4 +1,6 @@
+#include <algorithm>
 #include <cstddef>
+#include <new>
 #include <utf8cpp/utf8.h>
 #include <utility>
 #include <vector>
@@ -9,21 +11,43 @@
 using namespace gyr::tui;
 
 gyr::errc term::put(tcell cell, std::pair<std::size_t, std::size_t> loc) {
-    const auto [row, col] = loc;
+    const auto [row, col]       = loc;
+    const std::size_t max_cells = tbuf.max_size();
 
-    if (row >= tbuf.max_size() || col >= std::vector<tcell>{}.max_size()) {
+    if (row >= max_cells || col >= max_cells) {
         return gyr::errc::out_of_bounds;
     }
 
-    if (row >= tbuf.size()) {
-        tbuf.resize(row + 1);
+    const std::size_t new_rows = std::max(rows_, row + 1);
+    const std::size_t new_cols = std::max(cols_, col + 1); // at least 1
+
+    if (new_rows > max_cells / new_cols) {
+        return gyr::errc::overflow;
     }
 
-    auto& line = tbuf[row];
-    if (col >= line.size()) {
-        line.resize(col + 1, tcell{U' '});
+    try {
+        const tcell blank{U' '};
+
+        if (new_cols != cols_) {
+            std::vector<tcell> resized(new_rows * new_cols, blank);
+            for (std::size_t r = 0; r < rows_; ++r) {
+                std::copy_n(
+                    tbuf.begin() + r * cols_,
+                    cols_,
+                    resized.begin() + r * new_cols
+                );
+            }
+            tbuf.swap(resized);
+        }
+        else if (new_rows != rows_) {
+            tbuf.resize(new_rows * new_cols, blank);
+        }
+    } catch (const std::bad_alloc&) {
+        return gyr::errc::out_of_memory;
     }
 
-    line[col] = cell;
+    rows_                   = new_rows;
+    cols_                   = new_cols;
+    tbuf[row * cols_ + col] = cell;
     return gyr::errc{};
 }
