@@ -3,33 +3,22 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
-#include <variant>
 #include <vector>
 
 #include "../common/gerrc.h"
 
 namespace gyr::tui {
+using pt = std::pair<std::ptrdiff_t, std::ptrdiff_t>;
+
 enum class mvidr : std::uint8_t
 {
     U,
     D,
     L,
     R
-};
-
-struct ins_res
-{
-    gyr::errc errc;
-    std::variant<std::monostate, char32_t, std::u32string> discarded;
-    std::optional<std::size_t> discarded_idx;
-};
-
-struct tcell
-{
-    char32_t ch = U'\0';
 };
 
 class term
@@ -40,36 +29,25 @@ class term
         return obj;
     }
 
-    void resize();
-    void render();
+    [[nodiscard]] gyr::errc resize();
+    [[nodiscard]] gyr::errc render();
 
-    gyr::errc put(tcell cell, std::pair<std::size_t, std::size_t> loc);
-    gyr::errc put(tcell cell);
-    gyr::errc put(char32_t ch, std::pair<std::size_t, std::size_t> loc);
-    gyr::errc put(char32_t ch);
+    [[nodiscard]] gyr::errc put(std::string_view str);
 
-    ins_res ins(tcell cell, std::pair<std::size_t, std::size_t> loc);
-    ins_res ins(tcell cell);
-    ins_res ins(char32_t ch, std::pair<std::size_t, std::size_t> loc);
-    ins_res ins(char32_t ch);
+    [[nodiscard]] gyr::errc ins(std::string_view str);
 
     [[nodiscard]]
     constexpr gyr::errc move_rel(mvidr dir, std::size_t step) noexcept;
-
     [[nodiscard]]
     constexpr gyr::errc move_rel_clamped(mvidr dir, std::size_t step) noexcept;
-
     [[nodiscard]]
     constexpr gyr::errc move_rel_wrapped(mvidr dir, std::size_t step) noexcept;
 
-    [[nodiscard]]
-    constexpr gyr::errc move_abs(std::size_t x, std::size_t y) noexcept;
-
-    [[nodiscard]]
-    constexpr gyr::errc move_abs_clamped(std::size_t x, std::size_t y) noexcept;
-
-    [[nodiscard]]
-    constexpr gyr::errc move_abs_wrapped(std::size_t x, std::size_t y) noexcept;
+    [[nodiscard]] gyr::errc move_abs(std::size_t x, std::size_t y) noexcept;
+    [[nodiscard]] gyr::errc
+    move_abs_clamped(std::size_t x, std::size_t y) noexcept;
+    [[nodiscard]] gyr::errc
+    move_abs_wrapped(std::size_t x, std::size_t y) noexcept;
 
     term(const term&)            = delete;
     term& operator=(const term&) = delete;
@@ -77,10 +55,6 @@ class term
     term& operator=(term&&)      = delete;
 
   private:
-    [[nodiscard]] static std::pair<std::size_t, std::size_t>
-    term_size() noexcept;
-    [[nodiscard]] gyr::errc buf_resize(std::size_t rows, std::size_t cols);
-
     class tcur
     {
       public:
@@ -102,7 +76,9 @@ class term
         std::size_t y_{1};
     };
 
-    std::vector<tcell> tbuf;
+    std::vector<std::vector<std::string>> tbuf_;
+    std::string out_;
+
     std::size_t rows_{};
     std::size_t cols_{};
 
@@ -110,6 +86,8 @@ class term
 
     std::size_t w_{80};
     std::size_t h_{24};
+
+    pt border_end_;
 
     term()  = default;
     ~term() = default;

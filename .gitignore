@@ -1,6 +1,7 @@
 # folders
 .vscode/
 .cache/
+.deprecated/
 build/
 
 # files

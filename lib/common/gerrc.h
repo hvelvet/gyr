@@ -15,7 +15,8 @@ enum class [[nodiscard]] errc : std::uint8_t
     invalid_argument,
     invalid_state,
     overflow,
-    out_of_memory
+    out_of_memory,
+    io_error,
 };
 
 } // namespace gyr
