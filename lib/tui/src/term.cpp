@@ -23,7 +23,8 @@ void term::resize() {
 }
 
 // NOTE: Not yet optimized as it redraws the full screen and allocates on every
-// call.
+// call. And UTF-8 support is limited due to missing display width
+// implementation.
 void term::render() {
     if (w_ == 0 || h_ == 0 || tbuf.size() != rows_ * cols_) {
         return;
