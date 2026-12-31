@@ -36,12 +36,11 @@ class term
 
     [[nodiscard]] gyr::errc ins(std::string_view str);
 
-    [[nodiscard]]
-    constexpr gyr::errc move_rel(mvidr dir, std::size_t step) noexcept;
-    [[nodiscard]]
-    constexpr gyr::errc move_rel_clamped(mvidr dir, std::size_t step) noexcept;
-    [[nodiscard]]
-    constexpr gyr::errc move_rel_wrapped(mvidr dir, std::size_t step) noexcept;
+    [[nodiscard]] gyr::errc move_rel(mvidr dir, std::size_t step) noexcept;
+    [[nodiscard]] gyr::errc
+    move_rel_clamped(mvidr dir, std::size_t step) noexcept;
+    [[nodiscard]] gyr::errc
+    move_rel_wrapped(mvidr dir, std::size_t step) noexcept;
 
     [[nodiscard]] gyr::errc move_abs(std::size_t x, std::size_t y) noexcept;
     [[nodiscard]] gyr::errc
